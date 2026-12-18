@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { ErrorCode } from '@clientsphere/shared';
 import { AppError } from '../lib/errors.js';
+import { toJsonSafe } from '../lib/serialize.js';
 import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 
@@ -14,7 +15,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       error: {
         code: err.code,
         message: err.message,
-        details: err.details,
+        details: toJsonSafe(err.details),
         correlationId,
       },
     });

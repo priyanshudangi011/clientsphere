@@ -88,7 +88,7 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-clientsphere}:${POSTGRES_PASSWORD:-clientsphere_dev_pass}@postgres:5432/${POSTGRES_DB:-clientsphere}?schema=public
       REDIS_URL: redis://redis:6379
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000,http://127.0.0.1:3000}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-clientsphere-access-secret-change-in-production-min-32}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-clientsphere-refresh-secret-change-in-production-min-32}
       SERVICE_SHARED_SECRET: ${SERVICE_SHARED_SECRET:-dev-clientsphere-service-shared-secret}
@@ -147,5 +147,11 @@ volumes:
 networks:
   clientsphere-internal:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 10.241.10.0/24
   clientsphere-public:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 10.241.20.0/24

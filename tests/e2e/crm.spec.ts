@@ -17,7 +17,7 @@ test.describe('ClientSphere Five-Role End-to-End Journeys', () => {
       if (msg.type() === 'error') errors.push(msg.text());
     });
     await page.goto('/');
-    await expect(page.getByText('ClientSphere')).toBeVisible();
+    await expect(page.getByText('ClientSphere', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: /Launch ClientSphere CRM/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
