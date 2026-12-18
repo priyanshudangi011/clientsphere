@@ -8,7 +8,7 @@ async function main() {
   const app = createApp();
   console.log('=== ClientSphere Capstone End-to-End Verification ===');
 
-  const login = async (email: string) => {
+  const login = async (email) => {
     const res = await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD });
     if (res.status !== 200) throw new Error(`Login failed for ${email}`);
     return res.body.data;

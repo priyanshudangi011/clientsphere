@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UserRole } from '@clientsphere/shared';
-import { apiFetch, setAccessToken } from './api';
+import { apiFetch, getAccessToken, setAccessToken } from './api';
 
 export interface AuthUser {
   id: string;
@@ -106,6 +106,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+    if (!getAccessToken() && (path === '/' || path === '/login')) {
+      setLoading(false);
+      return;
+    }
     refreshUser();
   }, [refreshUser]);
 
