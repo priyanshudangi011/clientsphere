@@ -4,8 +4,8 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npm install && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/database run generate && npm --workspace=@clientsphere/database run build && npm --workspace=@clientsphere/api run build
-    startCommand: node apps/api/dist/server.js
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/database run generate && npm --workspace=@clientsphere/database run build && npm --workspace=@clientsphere/api run build
+    startCommand: npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate && npx tsx packages/database/prisma/seed.ts && node apps/api/dist/server.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
@@ -18,11 +18,15 @@ services:
         value: "false"
       - key: ENABLE_EMBEDDED_WORKER
         value: "true"
+      - key: REDIS_KEY_PREFIX
+        value: "clientsphere:"
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
         sync: false
       - key: CORS_ORIGIN
+        sync: false
+      - key: APP_URL
         sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
@@ -31,6 +35,8 @@ services:
       - key: SERVICE_SHARED_SECRET
         generateValue: true
       - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      - key: SEED_DEFAULT_PASSWORD
         generateValue: true
       - key: SALES_INTELLIGENCE_URL
         sync: false
@@ -55,8 +61,8 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npm install && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/web run build
-    startCommand: npm --workspace=@clientsphere/web run start
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/web run build
+    startCommand: cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static && cp -r apps/web/public apps/web/.next/standalone/apps/web/public && HOSTNAME=0.0.0.0 PORT=$PORT node apps/web/.next/standalone/apps/web/server.js
     healthCheckPath: /
     envVars:
       - key: NODE_ENV
