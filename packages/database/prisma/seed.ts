@@ -151,7 +151,7 @@ async function seedOrganizationData(params: {
   for (const u of userConfigs) {
     const user = await prisma.user.upsert({
       where: { email: u.email },
-      update: { firstName: u.firstName, lastName: u.lastName, role: u.role, passwordHash },
+      update: {},
       create: {
         organizationId: org.id,
         email: u.email,
@@ -192,7 +192,7 @@ async function seedOrganizationData(params: {
   // Feature flags & Prompts
   await prisma.featureFlag.upsert({
     where: { organizationId_key: { organizationId: org.id, key: 'ai_enabled' } },
-    update: { enabled: true },
+    update: {},
     create: { organizationId: org.id, key: 'ai_enabled', enabled: true, configJson: { killSwitchReason: null } },
   });
 
@@ -211,7 +211,7 @@ async function seedOrganizationData(params: {
 
   await prisma.promptVersion.upsert({
     where: { organizationId_promptKey_version: { organizationId: org.id, promptKey: 'sales_assistant', version: 2 } },
-    update: { isActive: true },
+    update: {},
     create: {
       organizationId: org.id,
       promptKey: 'sales_assistant',

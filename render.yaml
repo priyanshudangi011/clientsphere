@@ -5,7 +5,7 @@ services:
     region: singapore
     plan: free
     buildCommand: npm install --include=dev --no-audit --no-fund && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/database run generate && npm --workspace=@clientsphere/database run build && npm --workspace=@clientsphere/api run build
-    startCommand: npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate && npx tsx packages/database/prisma/seed.ts && node apps/api/dist/server.js
+    startCommand: npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma && npx tsx packages/database/prisma/seed.ts && node apps/api/dist/server.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
