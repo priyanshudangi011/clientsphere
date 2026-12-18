@@ -1,0 +1,3 @@
+row_number,status,error_message,email,first_name,company_name
+3,REJECTED,Invalid or missing first_name / email,not-an-email,InvalidRow,Broken Co
+4,DUPLICATE,Duplicate email: elena.vargas@orbitcloud.example,ELENA.VARGAS@ORBITCLOUD.EXAMPLE,Elena,OrbitCloud Inc.

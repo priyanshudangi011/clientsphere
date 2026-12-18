@@ -1,0 +1,6 @@
+first_name,last_name,email,phone,company_name,job_title,estimated_value_minor,source_code
+Elena,Vargas,elena.vargas@orbitcloud.example,+1 (415) 555-0191,OrbitCloud Inc.,VP of Revenue Operations,12500000,WEB_INBOUND
+Kenji,Tanaka,kenji.tanaka@kuroda-mfg.example,+1-650-555-0142,Kuroda Precision LLC,Director of IT,6500000,PARTNER_REF
+InvalidRow,,not-an-email,,Broken Co,,100000,WEB_INBOUND
+Elena,Vargas,ELENA.VARGAS@ORBITCLOUD.EXAMPLE,+1-415-555-0191,OrbitCloud Inc.,VP of Revenue Operations,12500000,WEB_INBOUND
+=CMD("calc"),Risk,formula.test@safe-domain.example,+1-212-555-0188,Formula Corp.,Head of Security,8500000,OUTBOUND_SDR

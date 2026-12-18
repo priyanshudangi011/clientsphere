@@ -1,0 +1,146 @@
+{
+  "batch_checksum": "86c182663e2b8a9bc9d715968e6d67e183f5706bcbc69ecf9232ea3059c66c06",
+  "dry_run": true,
+  "total_rows": 5,
+  "valid_count": 3,
+  "rejected_count": 1,
+  "duplicate_count": 1,
+  "rows": [
+    {
+      "row_number": 1,
+      "status": "VALID",
+      "raw_payload": {
+        "first_name": "Elena",
+        "last_name": "Vargas",
+        "email": "elena.vargas@orbitcloud.example",
+        "phone": "+1 (415) 555-0191",
+        "company_name": "OrbitCloud Inc.",
+        "job_title": "VP of Revenue Operations",
+        "estimated_value_minor": "12500000",
+        "source_code": "WEB_INBOUND"
+      },
+      "error_message": null,
+      "normalized": {
+        "first_name": "Elena",
+        "last_name": "Vargas",
+        "email": "elena.vargas@orbitcloud.example",
+        "phone": "14155550191",
+        "company_name": "OrbitCloud Inc.",
+        "normalized_company": "orbitcloud",
+        "job_title": "VP of Revenue Operations",
+        "score": 100,
+        "score_factors": {
+          "emailQuality": 20,
+          "titleSeniority": 25,
+          "companyProvided": 15,
+          "phoneProvided": 10,
+          "dealValueFit": 20,
+          "sourceQuality": 10
+        }
+      },
+      "duplicate_reason": null
+    },
+    {
+      "row_number": 2,
+      "status": "VALID",
+      "raw_payload": {
+        "first_name": "Kenji",
+        "last_name": "Tanaka",
+        "email": "kenji.tanaka@kuroda-mfg.example",
+        "phone": "+1-650-555-0142",
+        "company_name": "Kuroda Precision LLC",
+        "job_title": "Director of IT",
+        "estimated_value_minor": "6500000",
+        "source_code": "PARTNER_REF"
+      },
+      "error_message": null,
+      "normalized": {
+        "first_name": "Kenji",
+        "last_name": "Tanaka",
+        "email": "kenji.tanaka@kuroda-mfg.example",
+        "phone": "16505550142",
+        "company_name": "Kuroda Precision LLC",
+        "normalized_company": "kuroda precision",
+        "job_title": "Director of IT",
+        "score": 100,
+        "score_factors": {
+          "emailQuality": 20,
+          "titleSeniority": 25,
+          "companyProvided": 15,
+          "phoneProvided": 10,
+          "dealValueFit": 20,
+          "sourceQuality": 10
+        }
+      },
+      "duplicate_reason": null
+    },
+    {
+      "row_number": 3,
+      "status": "REJECTED",
+      "raw_payload": {
+        "first_name": "InvalidRow",
+        "last_name": "",
+        "email": "not-an-email",
+        "phone": "",
+        "company_name": "Broken Co",
+        "job_title": "",
+        "estimated_value_minor": "100000",
+        "source_code": "WEB_INBOUND"
+      },
+      "error_message": "Invalid or missing first_name / email",
+      "normalized": null,
+      "duplicate_reason": null
+    },
+    {
+      "row_number": 4,
+      "status": "DUPLICATE",
+      "raw_payload": {
+        "first_name": "Elena",
+        "last_name": "Vargas",
+        "email": "ELENA.VARGAS@ORBITCLOUD.EXAMPLE",
+        "phone": "+1-415-555-0191",
+        "company_name": "OrbitCloud Inc.",
+        "job_title": "VP of Revenue Operations",
+        "estimated_value_minor": "12500000",
+        "source_code": "WEB_INBOUND"
+      },
+      "error_message": "Duplicate email: elena.vargas@orbitcloud.example",
+      "normalized": null,
+      "duplicate_reason": "Duplicate inside CSV batch"
+    },
+    {
+      "row_number": 5,
+      "status": "VALID",
+      "raw_payload": {
+        "first_name": "=CMD(\"calc\")",
+        "last_name": "Risk",
+        "email": "formula.test@safe-domain.example",
+        "phone": "+1-212-555-0188",
+        "company_name": "Formula Corp.",
+        "job_title": "Head of Security",
+        "estimated_value_minor": "8500000",
+        "source_code": "OUTBOUND_SDR"
+      },
+      "error_message": null,
+      "normalized": {
+        "first_name": "=CMD(\"calc\")",
+        "last_name": "Risk",
+        "email": "formula.test@safe-domain.example",
+        "phone": "12125550188",
+        "company_name": "Formula Corp.",
+        "normalized_company": "formula",
+        "job_title": "Head of Security",
+        "score": 95,
+        "score_factors": {
+          "emailQuality": 20,
+          "titleSeniority": 25,
+          "companyProvided": 15,
+          "phoneProvided": 10,
+          "dealValueFit": 20,
+          "sourceQuality": 5
+        }
+      },
+      "duplicate_reason": null
+    }
+  ]
+}

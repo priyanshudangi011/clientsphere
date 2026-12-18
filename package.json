@@ -1,0 +1,32 @@
+{
+  "name": "clientsphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClientSphere — Enterprise CRM, Sales Pipeline & Workflow Automation Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@clientsphere/api run dev",
+    "dev:worker": "npm --workspace=@clientsphere/api run dev:worker",
+    "dev:web": "npm --workspace=@clientsphere/web run dev",
+    "build": "npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/database run build && npm --workspace=@clientsphere/api run build && npm --workspace=@clientsphere/web run build",
+    "lint": "npm --workspace=@clientsphere/shared run lint && npm --workspace=@clientsphere/api run lint && npm --workspace=@clientsphere/web run lint",
+    "typecheck": "npm --workspace=@clientsphere/shared run typecheck && npm --workspace=@clientsphere/database run typecheck && npm --workspace=@clientsphere/api run typecheck && npm --workspace=@clientsphere/web run typecheck",
+    "test:unit": "npm --workspace=@clientsphere/shared run test && npm --workspace=@clientsphere/api run test:unit && npm --workspace=@clientsphere/web run test",
+    "test:integration": "npm --workspace=@clientsphere/api run test:integration",
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
+    "db:generate": "npm --workspace=@clientsphere/database run generate",
+    "db:migrate": "npm --workspace=@clientsphere/database run migrate:deploy",
+    "db:seed": "npm --workspace=@clientsphere/database run seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript-eslint": "^8.76.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

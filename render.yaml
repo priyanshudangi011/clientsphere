@@ -1,0 +1,65 @@
+services:
+  - type: web
+    name: clientsphere-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/database run generate && npm --workspace=@clientsphere/database run build && npm --workspace=@clientsphere/api run build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ENABLE_DEMO_ROLE_SWITCH
+        value: "false"
+      - key: ENABLE_EMBEDDED_WORKER
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: SERVICE_SHARED_SECRET
+        generateValue: true
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      - key: SALES_INTELLIGENCE_URL
+        sync: false
+      - key: AI_PROVIDER
+        value: deterministic-mock
+
+  - type: web
+    name: clientsphere-sales-intelligence
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: services/sales-intelligence
+    buildCommand: pip install -r requirements.txt
+    startCommand: PYTHONPATH=src uvicorn clientsphere_intel.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: SERVICE_SHARED_SECRET
+        sync: false
+
+  - type: web
+    name: clientsphere-web
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npm --workspace=@clientsphere/shared run build && npm --workspace=@clientsphere/web run build
+    startCommand: npm --workspace=@clientsphere/web run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

@@ -1,0 +1,28 @@
+{
+  "github_repo": "https://github.com/priyanshudangi011/clientsphere",
+  "frontend_url": "Pending Render deployment",
+  "api_url": "Pending Render deployment",
+  "intel_url": "Pending Render deployment",
+  "commit_sha": "Initial local build verified",
+  "ci_url": "Pending GitHub push",
+  "test_summary": "Verified locally: 2 @clientsphere/shared unit tests, 5 @clientsphere/api unit tests, 2 @clientsphere/web RTL unit tests, 5 Python pytest/FastAPI tests (14/14 passing), ESLint (0 errors/warnings), TypeScript strict checks across 4 packages, full production build (19 Next.js routes), and 2,000-row Python benchmark (66.93 ms). PostgreSQL/Redis integration, AI golden evals, Docker Compose, and Playwright E2E await Docker Desktop / cloud DB credentials.",
+  "assessments": [
+    "01 - CRM frontend & AI-assisted UX: Partial (Next.js build & RTL unit tests pass; Playwright pending DB runtime)",
+    "02 - CRM backend APIs & LLM orchestration: Partial (Typecheck, lint, unit tests pass; integration pending DB runtime)",
+    "03 - CRM relational model & embeddings/retrieval: Partial (48-model Prisma schema & client generated; live push pending DB)",
+    "04 - CRM access control & AI security: Partial (RBAC, redaction & injection guards unit-tested; live suite pending DB)",
+    "05 - Python lead processing & AI knowledge pipeline: Verified (CLI, 5 pytest, benchmark pass) / Partial (RAG DB pending)",
+    "06 - FastAPI sales intelligence & model service: Verified (FastAPI TestClient & currency-safe forecast pass)",
+    "07 - Workflow automation & stateful agents: Partial (Implemented & unit-tested; BullMQ/Postgres runtime pending)",
+    "08 - External integrations & controlled MCP tools: Partial (Implemented & unit-tested; live webhook/MCP runtime pending)",
+    "09 - Docker CRM & AI runtime: Blocked (Dockerfiles & Compose ready; Docker Desktop daemon stopped)",
+    "10 - Git collaboration & prompt governance: Partial (Git & governance policies ready; remote push pending auth)",
+    "11 - CI/CD & AI quality gates: Partial (GitHub Actions workflow authored; hosted CI run pending push)",
+    "12 - CRM testing & AI evaluation: Partial (14/14 unit & pytest pass; integration/eval/E2E pending DB+Redis)",
+    "13 - CRM API & AI tool documentation: Verified (OpenAPI 3.0, Postman collection, Mermaid docs)",
+    "14 - Production deployment & AI observability: Blocked (render.yaml & telemetry ready; cloud auth pending)",
+    "15 - CRM incident simulation & agentic resilience: Partial (8 incident reports & backup guide ready; live drill pending DB)"
+  ],
+  "limitations": "Local Docker Desktop daemon is currently stopped and local PostgreSQL 18 requires interactive credentials. Cloud accounts (GitHub, Neon, Upstash, Render) require user authentication/configuration before live deployment and hosted CI verification.",
+  "screenshots": []
+}

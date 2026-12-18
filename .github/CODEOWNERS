@@ -1,0 +1,7 @@
+# ClientSphere Code Owners
+* @priyanshudangi011
+/packages/database/ @priyanshudangi011
+/apps/api/src/services/aiService.ts @priyanshudangi011
+/apps/api/src/services/agentService.ts @priyanshudangi011
+/apps/api/src/mcp/ @priyanshudangi011
+/.github/ @priyanshudangi011

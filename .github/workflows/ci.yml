@@ -1,0 +1,180 @@
+name: ClientSphere CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-unit:
+    name: Lint, Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm install --no-audit --no-fund
+      - run: npm --workspace=@clientsphere/shared run build
+      - run: npm --workspace=@clientsphere/database run generate
+      - run: npm --workspace=@clientsphere/database run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - name: Secret scan across tracked files
+        run: |
+          if git grep -nE '(sk-live-|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC) PRIVATE KEY-----|ghp_[A-Za-z0-9]{36})' -- ':!docs/'; then
+            echo "Potential secret leaked!"
+            exit 1
+          fi
+
+  python-intelligence:
+    name: Python Lead Processor & FastAPI Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r services/sales-intelligence/requirements.txt
+      - run: pytest -v
+        working-directory: services/sales-intelligence
+      - run: PYTHONPATH=src python scripts/benchmark.py
+        working-directory: services/sales-intelligence
+
+  integration-and-evals:
+    name: PostgreSQL + Redis Integration, Capstone & AI Golden Evals
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: clientsphere
+          POSTGRES_PASSWORD: clientsphere_ci_pass
+          POSTGRES_DB: clientsphere
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://clientsphere:clientsphere_ci_pass@localhost:5432/clientsphere?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-clientsphere-access-secret-key-min-32-chars
+      JWT_REFRESH_SECRET: ci-clientsphere-refresh-secret-key-min-32-chars
+      SERVICE_SHARED_SECRET: ci-clientsphere-service-shared-secret
+      WEBHOOK_SIGNING_SECRET: ci-clientsphere-webhook-hmac-secret
+      SEED_DEFAULT_PASSWORD: ClientSphere#2026!Demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm install --no-audit --no-fund
+      - run: pip install -r services/sales-intelligence/requirements.txt
+      - run: npm --workspace=@clientsphere/shared run build
+      - run: npm --workspace=@clientsphere/database run generate
+      - run: npm --workspace=@clientsphere/database run build
+      - run: npx prisma db push --schema=packages/database/prisma/schema.prisma
+      - run: npm --workspace=@clientsphere/database run seed
+      - run: npm run test:integration
+      - name: Run AI Golden Evaluations
+        run: node tests/evals/run_golden_evals.mjs
+      - name: Upload Evaluation Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clientsphere-eval-report
+          path: tests/evals/eval_report.json
+
+  playwright-e2e:
+    name: Playwright End-to-End 5-Role Journeys
+    runs-on: ubuntu-latest
+    needs: [quality-and-unit]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: clientsphere
+          POSTGRES_PASSWORD: clientsphere_ci_pass
+          POSTGRES_DB: clientsphere
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://clientsphere:clientsphere_ci_pass@localhost:5432/clientsphere?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-clientsphere-access-secret-key-min-32-chars
+      JWT_REFRESH_SECRET: ci-clientsphere-refresh-secret-key-min-32-chars
+      SERVICE_SHARED_SECRET: ci-clientsphere-service-shared-secret
+      WEBHOOK_SIGNING_SECRET: ci-clientsphere-webhook-hmac-secret
+      SEED_DEFAULT_PASSWORD: ClientSphere#2026!Demo
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api/v1
+      SALES_INTELLIGENCE_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm install --no-audit --no-fund
+      - run: pip install -r services/sales-intelligence/requirements.txt
+      - run: npm run build
+      - run: npx prisma db push --schema=packages/database/prisma/schema.prisma
+      - run: npm --workspace=@clientsphere/database run seed
+      - run: npx playwright install --with-deps chromium
+      - name: Start Services & Run Playwright E2E
+        run: |
+          PYTHONPATH=services/sales-intelligence/src uvicorn clientsphere_intel.main:app --host 127.0.0.1 --port 8000 &
+          node apps/api/dist/server.js &
+          npm --workspace=@clientsphere/web run start -- -p 3000 &
+          sleep 6
+          npx playwright test --config=tests/e2e/playwright.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  docker-build:
+    name: Docker Multi-Stage Builds
+    runs-on: ubuntu-latest
+    needs: [quality-and-unit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/api/Dockerfile -t clientsphere-api:ci .
+      - run: docker build -f apps/web/Dockerfile -t clientsphere-web:ci .
+      - run: docker build -f services/sales-intelligence/Dockerfile -t clientsphere-intel:ci services/sales-intelligence
