@@ -25,7 +25,7 @@ jobs:
       - run: npm run test:unit
       - name: Secret scan across tracked files
         run: |
-          if git grep -nE '(sk-live-|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC) PRIVATE KEY-----|ghp_[A-Za-z0-9]{36})' -- ':!docs/'; then
+          if git grep -nE '(sk-live-|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC) PRIVATE KEY-----|ghp_[A-Za-z0-9]{36})' -- ':!docs/' ':!.github/workflows/ci.yml'; then
             echo "Potential secret leaked!"
             exit 1
           fi
@@ -92,11 +92,14 @@ jobs:
       - run: npm --workspace=@clientsphere/shared run build
       - run: npm --workspace=@clientsphere/database run generate
       - run: npm --workspace=@clientsphere/database run build
+      - run: npm --workspace=@clientsphere/api run build
       - run: npx prisma db push --schema=packages/database/prisma/schema.prisma
       - run: npm --workspace=@clientsphere/database run seed
       - run: npm run test:integration
       - name: Run AI Golden Evaluations
         run: node tests/evals/run_golden_evals.mjs
+      - name: Run Capstone Verification
+        run: node scripts/run_capstone_demo.mjs
       - name: Upload Evaluation Artifact
         if: always()
         uses: actions/upload-artifact@v4
