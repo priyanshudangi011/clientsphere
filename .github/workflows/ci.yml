@@ -155,6 +155,7 @@ jobs:
           python-version: "3.11"
       - run: npm install --no-audit --no-fund
       - run: pip install -r services/sales-intelligence/requirements.txt
+      - run: npm --workspace=@clientsphere/database run generate
       - run: npm run build
       - run: npx prisma db push --schema=packages/database/prisma/schema.prisma
       - run: npm --workspace=@clientsphere/database run seed
@@ -163,7 +164,9 @@ jobs:
         run: |
           PYTHONPATH=services/sales-intelligence/src uvicorn clientsphere_intel.main:app --host 127.0.0.1 --port 8000 &
           node apps/api/dist/server.js &
-          npm --workspace=@clientsphere/web run start -- -p 3000 &
+          cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
+          cp -r apps/web/public apps/web/.next/standalone/apps/web/public
+          PORT=3000 HOSTNAME=127.0.0.1 node apps/web/.next/standalone/apps/web/server.js &
           sleep 6
           npx playwright test --config=tests/e2e/playwright.config.ts
       - uses: actions/upload-artifact@v4
